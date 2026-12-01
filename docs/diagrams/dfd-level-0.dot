@@ -1,0 +1,12 @@
+digraph G { rankdir=LR; graph[fontname="Helvetica",fontsize=12,pad=0.3,nodesep=0.5,ranksep=0.9]; node[fontname="Helvetica",fontsize=12]; edge[fontname="Helvetica",fontsize=10,color="#455a64"];
+ S[label="Student\n(UG / PG)",shape=box,style=filled,fillcolor="#e3f2fd"];
+ G[label="Project guide /\nfaculty",shape=box,style=filled,fillcolor="#e3f2fd"];
+ C[label="0\nCapstone Compass\nAI research mentor",shape=circle,style=filled,fillcolor="#d8ece6",width=2.2,fixedsize=true];
+ L[label="Claude LLM\n(Anthropic)",shape=box,style=filled,fillcolor="#fff3e0"];
+ J[label="jamovi\n(statistics software)",shape=box,style=filled,fillcolor="#fff3e0"];
+ S->C[label="topic, design answers,\nsurvey CSV, jamovi output,\nquestions"];
+ C->S[label="research design, test + menu path,\nsample size, clean CSV + codebook,\nAPA paragraph, checklist score"];
+ C->L[label="structured prompts"]; L->C[label="JSON design /\ninterpretation text"];
+ C->J[label="clean CSV +\nmeasure types"]; J->S[label="analysis output"];
+ S->G[label="better draft +\nchecklist score",style=dashed];
+}

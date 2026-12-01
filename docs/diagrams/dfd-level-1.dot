@@ -1,0 +1,19 @@
+digraph G { rankdir=TB; graph[fontname="Helvetica",fontsize=12,pad=0.3,nodesep=0.35,ranksep=0.45]; node[fontname="Helvetica",fontsize=11]; edge[fontname="Helvetica",fontsize=9,color="#455a64"];
+ S[label="Student",shape=box,style=filled,fillcolor="#e3f2fd"];
+ subgraph cluster_p { label=""; color=white;
+ P1[label="1.0 Plan\nAI research design builder",shape=box,style="rounded,filled",fillcolor="#d8ece6"];
+ P2[label="2.0 Choose test\nrule-based advisor +\nsample size planner",shape=box,style="rounded,filled",fillcolor="#d8ece6"];
+ P3[label="3.0 Check data\nin-browser profiler + cleaner",shape=box,style="rounded,filled",fillcolor="#d8ece6"];
+ P4[label="4.0 Interpret\nAI interpretation +\nAPA sentence builder",shape=box,style="rounded,filled",fillcolor="#d8ece6"];
+ P5[label="5.0 Write & review\nmentor chat + quality checklist",shape=box,style="rounded,filled",fillcolor="#d8ece6"]; }
+ D1[label="D1 | Research design (browser storage)",shape=record,style=filled,fillcolor="#f5f5f5"];
+ D2[label="D2 | Decision rules (jamovi tests, assumptions)",shape=record,style=filled,fillcolor="#f5f5f5"];
+ D3[label="D3 | Raw CSV → clean CSV + codebook",shape=record,style=filled,fillcolor="#f5f5f5"];
+ D4[label="D4 | Checklist progress (browser storage)",shape=record,style=filled,fillcolor="#f5f5f5"];
+ L[label="Claude LLM",shape=box,style=filled,fillcolor="#fff3e0"]; J[label="jamovi",shape=box,style=filled,fillcolor="#fff3e0"];
+ S->P1[label="topic, discipline, setting"]; P1->D1; P1->L[dir=both,label="prompt / JSON"];
+ D1->P2[label="hypotheses, variables"]; D2->P2; P2->S[label="test, menu path, n"];
+ S->P3[label="survey CSV"]; P3->D3; D3->J[label="clean CSV"]; J->P4[label="pasted output (via student)"];
+ P4->L[dir=both,label="prompt / text"]; P4->S[label="APA paragraph"];
+ D1->P5; P5->L[dir=both]; P5->D4; P5->S[label="feedback, score"];
+}

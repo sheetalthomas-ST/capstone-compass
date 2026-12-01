@@ -1,0 +1,678 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Capstone Compass</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a researcher's workbench — sticky stepper rail on top, one working panel per research stage */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --sunk:#eaf0ee; --line:#d5dfdb;
+  --ink:#14211d; --muted:#55665f; --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#d8ece6;
+  --mark:#c2410c; --mark-soft:#fde7da; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#16211e; --sunk:#1c2a26; --line:#2b3c37;
+  --ink:#e4eeea; --muted:#9db0a9; --accent:#4cc3a9; --accent-ink:#06201a; --accent-soft:#163a32;
+  --mark:#fb923c; --mark-soft:#3a2216; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#16211e; --sunk:#1c2a26; --line:#2b3c37;
+  --ink:#e4eeea; --muted:#9db0a9; --accent:#4cc3a9; --accent-ink:#06201a; --accent-soft:#163a32;
+  --mark:#fb923c; --mark-soft:#3a2216; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding-block:14px 8px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.brand .tag{color:var(--muted);font-size:.86rem}
+.brand .ai{margin-left:auto;font-family:var(--f-mono);font-size:.74rem;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.brand .ai.on{border-color:var(--accent);color:var(--accent)}
+nav.steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:0;scrollbar-width:thin}
+nav.steps a{display:flex;align-items:center;gap:8px;padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;font-weight:500;font-size:.92rem}
+nav.steps a .n{font-family:var(--f-mono);font-size:.72rem;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--sunk);color:var(--muted)}
+nav.steps a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.steps a[aria-current="page"] .n{background:var(--accent);color:var(--accent-ink)}
+nav.steps a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{padding-block:24px 64px}
+section.view{display:grid;gap:20px}
+.intro h2{font-family:var(--f-display);font-size:1.6rem;margin:0 0 4px;text-wrap:balance;letter-spacing:-.01em}
+.intro p{margin:0;color:var(--muted);max-width:68ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid-side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2,.grid-side{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.panel h3{font-family:var(--f-display);font-size:1.08rem;margin:0 0 12px}
+.panel h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 6px;font-weight:600}
+label{display:block;font-weight:500;font-size:.88rem;margin-bottom:4px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.hint{font-size:.8rem;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:.93rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{resize:vertical;min-height:80px}
+textarea.mono{font-family:var(--f-mono);font-size:.82rem;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > .field{flex:1 1 160px}
+button{font:inherit;font-weight:600;font-size:.88rem;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--accent)}
+button.quiet{background:transparent;border-color:var(--line);color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.recommend{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--r);padding:16px}
+.recommend .test{font-family:var(--f-display);font-size:1.35rem;margin:0}
+.path{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.path .sep{color:var(--mark)}
+ul.tight{margin:4px 0 0;padding-left:18px}
+ul.tight li{margin:2px 0}
+.chip{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);letter-spacing:.02em}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.chip.nom{background:color-mix(in srgb,#7c3aed 16%,transparent);color:#8b5cf6}
+.chip.ord{background:var(--mark-soft);color:var(--mark)}
+.chip.con{background:var(--accent-soft);color:var(--accent)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--sunk);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+tr:last-child td{border-bottom:0}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:.92rem;min-height:60px}
+.out.empty{color:var(--muted);font-style:italic}
+.note{font-size:.84rem;color:var(--muted);border-left:3px solid var(--mark);padding:4px 0 4px 10px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{flex:1 1 120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.check:last-child{border-bottom:0}
+.check input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.check label{font-weight:400;margin:0}
+.meter{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.chat{display:grid;gap:10px;max-height:420px;overflow-y:auto;padding:4px}
+.msg{padding:10px 12px;border-radius:8px;white-space:pre-wrap;font-size:.92rem;max-width:92%}
+.msg.u{background:var(--accent-soft);justify-self:end}
+.msg.a{background:var(--bg);border:1px solid var(--line)}
+.ai-only[data-ai="off"]{opacity:.55}
+.off-note{display:none}
+[data-ai="off"] .off-note{display:block}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:.9rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+footer{color:var(--muted);font-size:.8rem;padding-block:24px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Capstone Compass</h1>
+      <span class="tag">AI research mentor for capstone projects, built around jamovi</span>
+      <span class="ai" id="aiBadge">AI: connecting…</span>
+    </div>
+    <nav class="steps" aria-label="Project stages">
+      <a href="#plan" data-v="plan"><span class="n">1</span>Plan</a>
+      <a href="#advisor" data-v="advisor"><span class="n">2</span>Choose test</a>
+      <a href="#data" data-v="data"><span class="n">3</span>Check data</a>
+      <a href="#interpret" data-v="interpret"><span class="n">4</span>Interpret</a>
+      <a href="#write" data-v="write"><span class="n">5</span>Write &amp; review</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 1 PLAN ============ -->
+<section class="view" id="v-plan">
+  <div class="intro">
+    <h2>Turn a topic into a testable research design</h2>
+    <p>Describe your idea in plain words. Compass sharpens it into a research question, objectives, hypotheses and a variable list with measurement levels, which is what jamovi needs to know about your data.</p>
+  </div>
+  <div class="grid-side">
+    <div class="panel">
+      <h3>Your project</h3>
+      <div class="field"><label for="pTopic">Topic or idea</label>
+        <textarea id="pTopic" rows="3"></textarea></div>
+      <div class="row">
+        <div class="field"><label for="pField">Discipline</label>
+          <select id="pField"><option>Management / Business</option><option>Psychology</option><option>Education</option><option>Public Health / Nursing</option><option>Engineering / Technology</option><option>Economics</option><option>Social Sciences</option><option>Other</option></select></div>
+        <div class="field"><label for="pLevel">Programme</label>
+          <select id="pLevel"><option>Undergraduate</option><option>Postgraduate (MBA/MSc/MA)</option><option>PhD coursework</option></select></div>
+      </div>
+      <div class="field"><label for="pContext">Population and setting</label>
+        <input type="text" id="pContext"></div>
+      <div class="field"><label for="pData">How will you collect data?</label>
+        <select id="pData"><option>Online survey (Likert questionnaire)</option><option>Secondary dataset</option><option>Experiment / pre-post test</option><option>Mixed: survey + interviews</option></select></div>
+      <div class="row ai-only" id="planAiRow">
+        <button id="btnPlan">Build research design with AI</button>
+        <button class="quiet" id="btnPlanStop" hidden>Stop</button>
+      </div>
+      <p class="hint off-note">AI drafting is available when this page is opened in Claude. The example design on the right shows the output format.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Research design</h3><span class="chip" id="planSrc">Example</span></div>
+      <div id="planOut"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="ghost" id="btnToAdvisor">Use these variables in the test advisor →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ADVISOR ============ -->
+<section class="view" id="v-advisor" hidden>
+  <div class="intro">
+    <h2>Which jamovi analysis answers your question?</h2>
+    <p>Answer four questions. The advisor names the test, the exact jamovi menu path, the boxes to tick, and the assumption checks your examiner will look for. This works offline, with no AI needed.</p>
+  </div>
+  <div class="grid-side">
+    <div class="panel" id="advForm">
+      <h4 style="margin-top:0">1 · What do you want to find out?</h4>
+      <div class="seg" data-q="goal">
+        <button data-v="compare">Compare groups</button>
+        <button data-v="relate">Relationship between two variables</button>
+        <button data-v="predict">Predict an outcome</button>
+        <button data-v="onesample">Compare with a benchmark</button>
+        <button data-v="scale">Check a questionnaire scale</button>
+        <button data-v="mediate">Mediation / moderation</button>
+        <button data-v="describe">Describe the sample</button>
+      </div>
+      <div data-show="compare,relate,predict,onesample">
+        <h4>2 · Measurement level of the outcome (DV)</h4>
+        <div class="seg" data-q="dv">
+          <button data-v="continuous">Continuous (scores, ₹, marks, scale mean)</button>
+          <button data-v="ordinal">Ordinal (single Likert item, ranks)</button>
+          <button data-v="binary">Two categories (yes/no)</button>
+          <button data-v="nominal">3+ categories</button>
+        </div>
+      </div>
+      <div data-show="compare">
+        <h4>3 · How many groups?</h4>
+        <div class="seg" data-q="groups"><button data-v="2">Two</button><button data-v="3">Three or more</button></div>
+        <h4>4 · Are the groups the same people?</h4>
+        <div class="seg" data-q="design"><button data-v="indep">No: different people</button><button data-v="paired">Yes: before/after or repeated</button></div>
+      </div>
+      <div data-show="relate">
+        <h4>3 · Level of the second variable</h4>
+        <div class="seg" data-q="iv"><button data-v="continuous">Continuous</button><button data-v="ordinal">Ordinal</button><button data-v="nominal">Categorical</button></div>
+      </div>
+      <div data-show="compare,relate,onesample">
+        <h4>Is the outcome roughly normal?</h4>
+        <div class="seg" data-q="normal"><button data-v="yes">Yes (Shapiro-Wilk p &gt; .05 or n &gt; 30 per group with mild skew)</button><button data-v="no">No / heavily skewed</button><button data-v="unsure">Not sure yet</button></div>
+        <p class="hint" style="margin-top:6px">Step 3 (Check data) estimates this from your file.</p>
+      </div>
+      <div data-show="scale">
+        <h4>2 · What do you need?</h4>
+        <div class="seg" data-q="scaleKind"><button data-v="rel">Reliability (Cronbach's α)</button><button data-v="efa">Find factors (EFA)</button><button data-v="cfa">Confirm a known structure (CFA)</button></div>
+      </div>
+      <div data-show="mediate">
+        <h4>2 · Which model?</h4>
+        <div class="seg" data-q="medKind"><button data-v="med">X → M → Y (mediation)</button><button data-v="mod">X × W → Y (moderation)</button></div>
+      </div>
+    </div>
+    <div id="advOut"></div>
+  </div>
+  <div class="panel">
+    <h3>Sample size planner</h3>
+    <div class="grid2">
+      <div>
+        <h4 style="margin-top:0">Survey of a population (Cochran)</h4>
+        <div class="row">
+          <div class="field"><label for="ssN">Population size</label><input type="number" id="ssN" value="2400" min="1"></div>
+          <div class="field"><label for="ssE">Margin of error</label><select id="ssE"><option value="0.05">±5%</option><option value="0.03">±3%</option><option value="0.1">±10%</option></select></div>
+          <div class="field"><label for="ssC">Confidence</label><select id="ssC"><option value="1.96">95%</option><option value="2.576">99%</option><option value="1.645">90%</option></select></div>
+        </div>
+        <div class="kpi"><b id="ssOut1">–</b><span>responses needed (p = 0.5, finite-population corrected)</span></div>
+      </div>
+      <div>
+        <h4 style="margin-top:0">Test power (α = .05, power = .80)</h4>
+        <div class="row">
+          <div class="field"><label for="ssTest">Analysis</label><select id="ssTest"><option value="t">t-test (2 groups)</option><option value="anova">One-way ANOVA</option><option value="r">Correlation</option><option value="reg">Multiple regression</option></select></div>
+          <div class="field"><label for="ssEff">Expected effect</label><select id="ssEff"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></div>
+          <div class="field"><label for="ssK">Groups / predictors</label><input type="number" id="ssK" value="3" min="2" max="20"></div>
+        </div>
+        <div class="kpi"><b id="ssOut2">–</b><span id="ssOut2l">participants</span></div>
+      </div>
+    </div>
+    <p class="hint">Normal-approximation estimates, close to G*Power results. Confirm the final figure with your guide.</p>
+  </div>
+</section>
+
+<!-- ============ 3 DATA ============ -->
+<section class="view" id="v-data" hidden>
+  <div class="intro">
+    <h2>Make your data jamovi-ready</h2>
+    <p>Load the CSV exported from Google Forms, MS Forms or Excel. Compass profiles every column, suggests the jamovi measure type, flags missing codes, outliers and skew, and gives you a clean file and a codebook. Your data stays in this browser.</p>
+  </div>
+  <div class="panel">
+    <div class="drop" id="drop">
+      <p style="margin:0 0 8px"><b>Drop a .csv file here</b> or</p>
+      <input type="file" id="fileIn" accept=".csv,text/csv">
+      <p class="hint" style="margin:8px 0 0">Showing <b id="dsName">example survey data (60 students, generated)</b></p>
+    </div>
+  </div>
+  <div class="kpis" id="dsKpis"></div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Variable profile</h3>
+      <div class="row"><button class="quiet" id="btnCodebook">Save codebook (.md)</button><button id="btnClean">Save jamovi-ready CSV</button></div></div>
+    <div class="tablewrap"><table id="profile"></table></div>
+    <p class="hint" id="saveMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Issues to fix before analysis</h3>
+      <div id="issues"></div>
+    </div>
+    <div class="panel">
+      <h3>Import steps in jamovi</h3>
+      <ol class="tight" style="padding-left:20px">
+        <li>☰ menu › <b>Open</b> › Browse › select the cleaned CSV.</li>
+        <li>Go to the <b>Data</b> tab › <b>Setup</b>. For each variable set the <b>Measure type</b> shown in the table (Nominal, Ordinal, Continuous, ID).</li>
+        <li>For Likert items, add value <b>Levels</b> labels (1 = Strongly disagree … 5 = Strongly agree).</li>
+        <li>Reverse-code negatively worded items with <b>Data › Transform</b> (e.g. <code>6 - Q3</code>).</li>
+        <li>Build scale scores with <b>Data › Compute</b>, e.g. <code>MEAN(SM1, SM2, SM3, SM4)</code>.</li>
+        <li>Save as <b>.omv</b> so levels and computed variables are kept.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 INTERPRET ============ -->
+<section class="view" id="v-interpret" hidden>
+  <div class="intro">
+    <h2>From jamovi output to an APA results paragraph</h2>
+    <p>Copy a results table from jamovi (right-click the table › Copy) and paste it below. Compass explains what it means in plain words and drafts an APA 7 paragraph you can edit. A built-in formula writer works without AI.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel ai-only" id="intAi">
+      <h3>Paste jamovi output</h3>
+      <div class="field"><label for="intHyp">Which hypothesis does this test?</label><input type="text" id="intHyp"></div>
+      <div class="field"><label for="intText">Output table</label><textarea id="intText" class="mono" rows="9"></textarea></div>
+      <div class="row"><button id="btnInterpret">Interpret with AI</button><button class="quiet" id="btnIntStop" hidden>Stop</button></div>
+      <p class="hint off-note">AI interpretation is available when this page is opened in Claude.</p>
+      <h4>Interpretation</h4>
+      <div class="out empty" id="intOut">The plain-language meaning, the APA paragraph and a caution about what the result does not show will appear here.</div>
+    </div>
+    <div class="panel">
+      <h3>APA sentence builder</h3>
+      <div class="row">
+        <div class="field"><label for="apaTest">Test</label>
+          <select id="apaTest"><option value="t">Independent t-test</option><option value="pt">Paired t-test</option><option value="F">One-way ANOVA</option><option value="r">Pearson correlation</option><option value="chi">Chi-square</option><option value="U">Mann-Whitney U</option></select></div>
+        <div class="field"><label for="apaStat">Statistic</label><input type="number" step="any" id="apaStat" value="2.84"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="apaDf">df</label><input type="text" id="apaDf" value="58"></div>
+        <div class="field"><label for="apaP">p</label><input type="number" step="any" id="apaP" value="0.006"></div>
+        <div class="field"><label for="apaES">Effect size</label><input type="number" step="any" id="apaES" value="0.73"></div>
+      </div>
+      <div class="field"><label for="apaCtx">What was compared</label><input type="text" id="apaCtx" value="sleep quality scores between heavy and light social media users"></div>
+      <h4>Draft sentence</h4>
+      <div class="out" id="apaOut"></div>
+      <div class="row" style="margin-top:8px"><button class="quiet" id="btnCopyApa">Copy</button></div>
+      <h4>Effect size guide (Cohen)</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Measure</th><th>Small</th><th>Medium</th><th>Large</th></tr>
+        <tr><td>Cohen's d</td><td class="num">0.20</td><td class="num">0.50</td><td class="num">0.80</td></tr>
+        <tr><td>r / Spearman ρ</td><td class="num">0.10</td><td class="num">0.30</td><td class="num">0.50</td></tr>
+        <tr><td>η² (ANOVA)</td><td class="num">0.01</td><td class="num">0.06</td><td class="num">0.14</td></tr>
+        <tr><td>Cramér's V (df=1)</td><td class="num">0.10</td><td class="num">0.30</td><td class="num">0.50</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 WRITE ============ -->
+<section class="view" id="v-write" hidden>
+  <div class="intro">
+    <h2>Write, then check against the examiner's rubric</h2>
+    <p>Ask the mentor about any chapter. It knows your research design from step 1. It coaches and scaffolds; the writing and the judgement stay yours, so cite sources you have read and declare AI use as your institution requires.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel ai-only" id="mentor">
+      <h3>Research mentor</h3>
+      <div class="seg" id="quickAsk" style="margin-bottom:10px">
+        <button data-q="Give me a chapter-wise outline for my capstone report with word counts.">Chapter outline</button>
+        <button data-q="Draft a methodology section skeleton (design, sampling, instrument, analysis plan in jamovi) for my project, with [placeholders] for details I must fill.">Methodology skeleton</button>
+        <button data-q="What are 5 likely limitations of my design and how do I phrase them?">Limitations</button>
+        <button data-q="List 6 search strings and databases I should use for my literature review.">Literature search</button>
+      </div>
+      <div class="chat" id="chat"><div class="msg a">Hi. Ask me about your research question, literature review, methodology, jamovi analysis or the viva. I'll answer in the context of your design.</div></div>
+      <div class="field" style="margin-top:10px"><label for="chatIn">Your question</label><textarea id="chatIn" rows="2"></textarea></div>
+      <div class="row"><button id="btnAsk">Ask</button><button class="quiet" id="btnAskStop" hidden>Stop</button></div>
+      <p class="hint off-note">The mentor is available when this page is opened in Claude.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Quality checklist</h3><b id="qScore" style="font-family:var(--f-display);font-size:1.3rem">0%</b></div>
+      <div class="meter" style="margin:10px 0 4px"><i id="qBar" style="width:0"></i></div>
+      <p class="hint" id="qGrade"></p>
+      <div id="checklist"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap">Capstone Compass · statistical guidance follows jamovi 2.x menus · AI output is a draft for you to verify, not a substitute for your guide.</div></footer>
+
+<script>
+/* ---------- state ---------- */
+const S = { plan:null, adv:{goal:"compare",dv:"continuous",groups:"2",design:"indep",iv:"continuous",normal:"yes",scaleKind:"rel",medKind:"med"}, checks:{}, data:null };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(k,d){try{const v=localStorage.getItem("cc_"+k);return v?JSON.parse(v):d}catch{return d}}
+function save(k,v){try{localStorage.setItem("cc_"+k,JSON.stringify(v))}catch{}}
+
+/* ---------- routing ---------- */
+const VIEWS=["plan","advisor","data","interpret","write"];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"plan";
+  VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v});
+  $$("nav.steps a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+addEventListener("hashchange",route);
+
+/* ---------- 1 PLAN ---------- */
+const EXAMPLE_PLAN={
+  title:"Social Media Use and Sleep Quality among Undergraduate Students",
+  rq:"Is daily social media use associated with poorer sleep quality and lower academic performance among undergraduate students?",
+  objectives:["Measure the level of daily social media use among undergraduates","Compare sleep quality between heavy (>3 h/day) and light users","Examine the relationship between social media use and CGPA","Test whether sleep quality predicts CGPA after controlling for study hours"],
+  hypotheses:[{h0:"There is no difference in sleep quality between heavy and light social media users.",h1:"Heavy users report poorer sleep quality than light users.",test:"Independent Samples t-test"},
+              {h0:"Social media hours are not correlated with CGPA.",h1:"Social media hours are negatively correlated with CGPA.",test:"Pearson correlation"},
+              {h0:"Sleep quality does not predict CGPA when study hours are controlled.",h1:"Sleep quality predicts CGPA when study hours are controlled.",test:"Multiple linear regression"}],
+  variables:[{name:"SM_Hours",role:"Independent",level:"Continuous",how:"Self-reported hours per day"},
+             {name:"User_Group",role:"Grouping",level:"Nominal",how:"Heavy (>3 h) / Light (≤3 h), computed in jamovi"},
+             {name:"Sleep_Quality",role:"Dependent",level:"Continuous",how:"Mean of 5 Likert items (1–5)"},
+             {name:"CGPA",role:"Dependent",level:"Continuous",how:"Self-reported, 0–10"},
+             {name:"Study_Hours",role:"Control",level:"Continuous",how:"Hours per week"},
+             {name:"Gender",role:"Demographic",level:"Nominal",how:"Female / Male / Prefer not to say"}],
+  design:"Cross-sectional quantitative survey",
+  sampling:"Stratified random sampling by year of study; target n ≈ 150",
+  ethics:"Informed consent screen, anonymous responses, no names or roll numbers collected"
+};
+function renderPlan(){const p=S.plan||EXAMPLE_PLAN;
+  $("#planSrc").textContent=S.plan?"Your design":"Example";
+  $("#planSrc").className="chip"+(S.plan?" ok":"");
+  const lv=l=>{l=(l||"").toLowerCase();return `<span class="chip ${l.startsWith("cont")?"con":l.startsWith("ord")?"ord":"nom"}">${esc(l||"?")}</span>`};
+  $("#planOut").innerHTML=`
+   <p style="font-family:var(--f-display);font-size:1.15rem;margin:0 0 6px">${esc(p.title)}</p>
+   <h4>Research question</h4><p style="margin:0">${esc(p.rq)}</p>
+   <h4>Objectives</h4><ul class="tight">${(p.objectives||[]).map(o=>`<li>${esc(o)}</li>`).join("")}</ul>
+   <h4>Hypotheses</h4>${(p.hypotheses||[]).map((h,i)=>`<div style="margin:6px 0;padding:8px 10px;background:var(--bg);border-radius:6px;border:1px solid var(--line)"><b>H${i+1}</b> ${esc(h.h1)}<br><span class="hint">H0: ${esc(h.h0)}</span> <span class="chip con">${esc(h.test)}</span></div>`).join("")}
+   <h4>Variables</h4><div class="tablewrap"><table><tr><th>Variable</th><th>Role</th><th>jamovi measure</th><th>How measured</th></tr>${(p.variables||[]).map(v=>`<tr><td><b>${esc(v.name)}</b></td><td>${esc(v.role)}</td><td>${lv(v.level)}</td><td style="white-space:normal">${esc(v.how)}</td></tr>`).join("")}</table></div>
+   <h4>Design</h4><dl class="kv"><dt>Design</dt><dd>${esc(p.design)}</dd><dt>Sampling</dt><dd>${esc(p.sampling)}</dd><dt>Ethics</dt><dd>${esc(p.ethics)}</dd></dl>`;
+}
+function projectContext(){const p=S.plan||EXAMPLE_PLAN;
+  return `Project: ${p.title}\nResearch question: ${p.rq}\nHypotheses: ${(p.hypotheses||[]).map((h,i)=>`H${i+1}: ${h.h1} [${h.test}]`).join("; ")}\nVariables: ${(p.variables||[]).map(v=>`${v.name} (${v.role}, ${v.level})`).join(", ")}\nDesign: ${p.design}; Sampling: ${p.sampling}\nDiscipline: ${$("#pField").value}; Programme: ${$("#pLevel").value}`;}
+
+/* ---------- AI ---------- */
+let sample=null;
+function setAi(on,label){$("#aiBadge").textContent=label;$("#aiBadge").classList.toggle("on",on);$$(".ai-only").forEach(e=>e.dataset.ai=on?"on":"off");
+  ["#btnPlan","#btnInterpret","#btnAsk"].forEach(b=>$(b).disabled=!on);$$("#quickAsk button").forEach(b=>b.disabled=!on);}
+function errCopy(e){const c=e&&e.code;
+  if(c==="not_granted"||c==="sampling_disabled"){setAi(false,"AI: not allowed");return "AI access was not allowed for this page. The offline tools still work.";}
+  if(c==="rate_limited")return "Too many requests right now. Wait a minute, then try again.";
+  if(c==="refused")return "Claude declined this request. Rephrase it and try again.";
+  if(c==="invalid_json")return "The answer came back in the wrong format. Press the button again.";
+  if(c==="cancelled")return "";
+  return "Something went wrong reaching Claude. Try again.";}
+(async()=>{setAi(false,"AI: connecting…");try{sample=window.claude?await window.claude.use("sample"):null}catch{sample=null}
+  setAi(!!sample,sample?"AI: ready":"AI: offline mode");})();
+
+let planCtl;
+$("#btnPlan").onclick=async()=>{if(!sample)return;
+  const topic=$("#pTopic").value.trim(); if(!topic){$("#pTopic").focus();return}
+  planCtl=new AbortController();$("#btnPlan").disabled=true;$("#btnPlanStop").hidden=false;$("#btnPlan").textContent="Thinking…";
+  const prompt=`You are an experienced research methods supervisor helping a ${$("#pLevel").value} student in ${$("#pField").value} design a quantitative capstone project that will be analysed in jamovi.
+Topic idea: ${topic}
+Population and setting: ${$("#pContext").value}
+Data collection: ${$("#pData").value}
+Produce a feasible, ethical design for a single semester. Use jamovi measurement levels exactly: "Nominal", "Ordinal", "Continuous". Each hypothesis must name the jamovi test that tests it (e.g. "Independent Samples t-test", "One-Way ANOVA", "Pearson correlation", "Linear regression", "Chi-square test of association", "Mann-Whitney U").
+Reply with only JSON of this shape:
+{"title":string,"rq":string,"objectives":[string x3-5],"hypotheses":[{"h0":string,"h1":string,"test":string}] (2-4),"variables":[{"name":"Short_Name","role":"Independent|Dependent|Grouping|Control|Demographic|Mediator|Moderator","level":"Nominal|Ordinal|Continuous","how":string}],"design":string,"sampling":string,"ethics":string}`;
+  try{const r=await sample.json(prompt,{signal:planCtl.signal});
+    if(r&&r.title&&Array.isArray(r.variables)){S.plan=r;save("plan",r);renderPlan();}else{$("#planOut").insertAdjacentHTML("afterbegin",`<p class="note">The answer was incomplete. Try again.</p>`)}
+  }catch(e){const m=errCopy(e);if(m)$("#planOut").insertAdjacentHTML("afterbegin",`<p class="note">${esc(m)}</p>`)}
+  finally{$("#btnPlan").disabled=!sample;$("#btnPlanStop").hidden=true;$("#btnPlan").textContent="Build research design with AI"}};
+$("#btnPlanStop").onclick=()=>planCtl?.abort();
+$("#btnToAdvisor").onclick=()=>{const p=S.plan||EXAMPLE_PLAN;const t=(p.hypotheses?.[0]?.test||"").toLowerCase();
+  const a=S.adv; if(/t-?test|mann|anova|kruskal/.test(t)){a.goal="compare";a.dv="continuous";a.groups=/anova|kruskal/.test(t)?"3":"2";a.design=/paired|repeated/.test(t)?"paired":"indep"}
+  else if(/correl/.test(t)){a.goal="relate"}else if(/regress/.test(t)){a.goal="predict"}else if(/chi/.test(t)){a.goal="compare";a.dv="nominal"}
+  renderAdv();location.hash="advisor"};
+
+/* ---------- 2 ADVISOR ---------- */
+const P=(...x)=>x; // menu path
+function recommend(a){
+  const nonpar=a.normal==="no";
+  const R=(test,path,opts,assume,report,alt)=>({test,path,opts,assume,report,alt});
+  if(a.goal==="describe")return R("Descriptive statistics",P("Analyses","Exploration","Descriptives"),["Move variables to Variables; categorical ones into Split by if needed","Statistics: N, Missing, Mean, Median, SD, Min, Max, Skewness, Kurtosis","Tick Frequency tables for Nominal/Ordinal variables","Plots: Histogram + Density, Box plot, Bar plot"],["None. Use this to report the sample profile (Table 1 of your results)"],"Report n and % for categories; M and SD for continuous variables.",null);
+  if(a.goal==="scale"){
+    if(a.scaleKind==="efa")return R("Exploratory Factor Analysis",P("Analyses","Factor","Exploratory Factor Analysis"),["Method: Minimum residual; Rotation: Oblimin (or Varimax if factors are unrelated)","Number of factors: Based on parallel analysis","Assumption checks: Bartlett's test, KMO","Hide loadings below 0.40; tick Factor summary and Scree plot"],["KMO ≥ 0.60 and Bartlett's p < .05","n ≥ 5–10 respondents per item","Items at least Ordinal (Likert)"],"Report KMO, Bartlett's χ², factors retained, variance explained and the loading table.",null);
+    if(a.scaleKind==="cfa")return R("Confirmatory Factor Analysis",P("Analyses","Factor","Confirmatory Factor Analysis"),["Define each factor and drag its items in","Estimates: Standardized estimate","Model fit: CFI, TLI, RMSEA, SRMR"],["n ≥ 200 recommended","Model specified in advance from theory or a published scale"],"Good fit: CFI/TLI ≥ .95 (≥ .90 acceptable), RMSEA ≤ .06 (≤ .08 acceptable), SRMR ≤ .08.",null);
+    return R("Reliability Analysis",P("Analyses","Factor","Reliability Analysis"),["Move all items of ONE construct into Items","Tick Cronbach's α and McDonald's ω","Item statistics: 'Cronbach's α (if item is dropped)'","Use Reverse Scaled Items for negatively worded items"],["Run separately for each construct","Reverse-code negative items first"],"α ≥ .70 acceptable, ≥ .80 good. Report α per scale in the methodology chapter.",null);
+  }
+  if(a.goal==="mediate")return a.medKind==="mod"
+    ?R("Moderation (GLM Mediation Model / medmod)",P("Modules (+)","jamovi library","install medmod","medmod","Moderation"),["Install the free 'medmod' module first (+ Modules › jamovi library)","Dependent = Y, Predictor = X, Moderator = W","Tick Simple slope estimates and plot"],["Y continuous; centre X and W","Linear regression assumptions apply"],"A significant X × W interaction term shows moderation; describe the simple slopes.",null)
+    :R("Mediation analysis (medmod)",P("Modules (+)","jamovi library","install medmod","medmod","Mediation"),["Install the free 'medmod' module first (+ Modules › jamovi library)","Dependent = Y, Mediator = M, Predictor = X","Estimation: Bootstrap, 1000+ samples; tick Path estimates"],["Y and M continuous","Theory says X precedes M precedes Y"],"Mediation is supported if the bootstrap CI of the indirect effect excludes 0. Report a, b, c, c′ and the indirect effect.",null);
+  if(a.goal==="onesample"){
+    if(a.dv==="binary")return R("Binomial test (proportion vs benchmark)",P("Analyses","Frequencies","2 Outcomes · Binomial test"),["Set Test value to the benchmark proportion","Tick Confidence intervals"],["Independent observations"],"Report the observed proportion, the test value and p.",null);
+    if(a.dv==="nominal")return R("χ² Goodness of fit",P("Analyses","Frequencies","N Outcomes · χ² Goodness of fit"),["Enter Expected proportions if not equal"],["Expected count ≥ 5 in each cell"],"χ²(df, N = n) = value, p = …",null);
+    return nonpar||a.dv==="ordinal"
+      ?R("Wilcoxon signed-rank (one sample)",P("Analyses","T-Tests","One Sample T-Test"),["Tick Wilcoxon rank instead of Student's","Set Test value (e.g. scale midpoint 3)","Tick Descriptives, Effect size"],["Symmetric distribution around the median"],"Report the median, W and p.",null)
+      :R("One Sample t-test",P("Analyses","T-Tests","One Sample T-Test"),["Set Test value (e.g. midpoint 3 of a 5-point scale)","Tick Mean difference, Effect size, Descriptives","Assumption checks: Normality"],["Continuous DV","Approximately normal (Shapiro-Wilk)"],"t(df) = value, p = …, d = …",null);
+  }
+  if(a.goal==="predict"){
+    if(a.dv==="binary")return R("Binomial logistic regression",P("Analyses","Regression","2 Outcomes · Binomial"),["Dependent = the yes/no outcome; Covariates = continuous predictors; Factors = categorical","Model fit: Nagelkerke R², overall χ²","Model coefficients: Odds ratio + CI","Prediction: Classification table"],["10+ events per predictor","No multicollinearity (Collinearity statistics)"],"Report χ² for the model, Nagelkerke R², and OR with 95% CI for each predictor.",null);
+    if(a.dv==="nominal")return R("Multinomial logistic regression",P("Analyses","Regression","N Outcomes · Multinomial"),["Choose a reference category","Tick Odds ratio"],["Large sample; 10+ cases per category per predictor"],"Report model χ², pseudo R² and OR for each comparison vs reference.",null);
+    if(a.dv==="ordinal")return R("Ordinal logistic regression",P("Analyses","Regression","Ordinal Outcomes"),["Dependent = ordered outcome","Tick Odds ratio, Model fit"],["Proportional odds"],"Report model χ², pseudo R² and OR per predictor.",null);
+    return R("Multiple linear regression",P("Analyses","Regression","Linear Regression"),["Dependent = continuous outcome; Covariates = continuous predictors; Factors = categorical","Model fit: R, R², Adjusted R², F test","Model coefficients: Standardized estimate, CI","Assumption checks: Collinearity, Normality of residuals (Q-Q), Residual plots, Durbin-Watson","Use Model Builder › Blocks for hierarchical regression"],["Linear relationships","Independent residuals (Durbin-Watson ≈ 2)","No multicollinearity (VIF < 5)","Normal, homoscedastic residuals","n ≥ 50 + 8 × predictors"],"Report F(df1, df2), p, R², and β with p for each predictor.",null);
+  }
+  if(a.goal==="relate"){
+    if(a.dv==="nominal"||a.dv==="binary"||a.iv==="nominal")return R("Chi-square test of association",P("Analyses","Frequencies","Independent Samples · χ² test of association"),["Rows = one variable, Columns = the other","Statistics: χ², Phi and Cramér's V","Cells: Observed counts, Row %","Use Fisher's exact test if any expected count < 5 (2×2)"],["Independent observations","Expected count ≥ 5 in 80% of cells"],"χ²(df, N = n) = value, p = …, Cramér's V = …",null);
+    const np=nonpar||a.dv==="ordinal"||a.iv==="ordinal";
+    return R(np?"Spearman rank correlation":"Pearson correlation",P("Analyses","Regression","Correlation Matrix"),[np?"Tick Spearman (untick Pearson)":"Tick Pearson","Additional options: Report significance, Flag significant correlations, Confidence intervals","Plot: Correlation matrix with densities"],np?["Monotonic relationship","Ordinal or non-normal data is fine"]:["Both variables continuous","Linear relationship (check the scatterplot)","Approximately normal, no extreme outliers"],np?"rs(df) = value, p = …":"r(df) = value, p = …  (df = n − 2)",np?null:"If normality fails, use Spearman's rho (same menu).");
+  }
+  // compare
+  if(a.dv==="nominal"||a.dv==="binary"){
+    if(a.design==="paired")return R("McNemar test",P("Analyses","Frequencies","Paired Samples · McNemar test"),["Rows = before, Columns = after"],["Same people measured twice on a yes/no variable"],"χ²(1, N = n) = value, p = …",null);
+    return R("Chi-square test of association",P("Analyses","Frequencies","Independent Samples · χ² test of association"),["Rows = group, Columns = outcome","Statistics: χ², Cramér's V","Cells: Observed, Expected, Row %"],["Expected count ≥ 5 in 80% of cells","Use Fisher's exact test for small 2×2 tables"],"χ²(df, N = n) = value, p = …, V = …",null);
+  }
+  const np=nonpar||a.dv==="ordinal";
+  if(a.groups==="2"){
+    if(a.design==="paired")return np
+      ?R("Wilcoxon signed-rank test",P("Analyses","T-Tests","Paired Samples T-Test"),["Move the before/after pair into Paired Variables","Tick Wilcoxon rank (untick Student's)","Tick Effect size (rank biserial), Descriptives"],["Paired observations","Differences roughly symmetric"],"W = value, p = …, r_rb = …",null)
+      :R("Paired samples t-test",P("Analyses","T-Tests","Paired Samples T-Test"),["Move the before/after pair into Paired Variables","Tick Mean difference, Effect size, Descriptives","Assumption checks: Normality test, Q-Q plot"],["Continuous DV","Differences approximately normal"],"t(df) = value, p = …, d = …","If normality fails, tick Wilcoxon rank.");
+    return np
+      ?R("Mann-Whitney U test",P("Analyses","T-Tests","Independent Samples T-Test"),["Dependent Variables = outcome; Grouping Variable = 2-level factor","Tick Mann-Whitney U (untick Student's)","Tick Effect size, Descriptives"],["Independent groups","Ordinal or non-normal continuous DV"],"U = value, p = …, r_rb = …",null)
+      :R("Independent samples t-test",P("Analyses","T-Tests","Independent Samples T-Test"),["Dependent Variables = outcome; Grouping Variable = 2-level factor","Tests: Student's (tick Welch's too)","Additional statistics: Mean difference, Effect size, Descriptives, Descriptives plots","Assumption checks: Homogeneity (Levene's), Normality (Shapiro-Wilk)"],["Continuous DV","Independent groups","Normality in each group","Equal variances (if Levene's p < .05, report Welch's)"],"t(df) = value, p = …, d = …","If normality fails, tick Mann-Whitney U in the same dialog.");
+  }
+  if(a.design==="paired")return np
+    ?R("Friedman test",P("Analyses","ANOVA","Non-Parametric · Repeated Measures ANOVA (Friedman)"),["Move the 3+ time points into Measures","Tick Pairwise comparisons (Durbin-Conover), Descriptives plot"],["Same participants at every time point"],"χ²F(df) = value, p = …",null)
+    :R("Repeated measures ANOVA",P("Analyses","ANOVA","Repeated Measures ANOVA"),["Define the Repeated Measures Factor and its levels; assign cells","Effect size: η²p","Assumption checks: Sphericity test (Mauchly) with Greenhouse-Geisser correction","Post Hoc Tests: Holm or Bonferroni"],["Continuous DV","Sphericity (apply correction if violated)"],"F(df1, df2) = value, p = …, η²p = …","If normality fails, use Friedman.");
+  return np
+    ?R("Kruskal-Wallis test",P("Analyses","ANOVA","Non-Parametric · One-Way ANOVA (Kruskal-Wallis)"),["Dependent Variables = outcome; Grouping Variable = 3+ level factor","Tick Effect size (ε²) and DSCF pairwise comparisons"],["Independent groups","Ordinal or non-normal DV"],"H(df) = value, p = …, ε² = …",null)
+    :R("One-way ANOVA",P("Analyses","ANOVA","One-Way ANOVA"),["Dependent Variables = outcome; Grouping Variable = 3+ level factor","Variances: Don't assume equal (Welch's) and Assume equal (Fisher's)","Additional statistics: Descriptives table and plots","Post-Hoc Tests: Tukey (Games-Howell if variances unequal)","Assumption checks: Homogeneity test, Normality test"],["Continuous DV","Independent groups","Normality within groups","Equal variances (else Welch's F + Games-Howell)"],"F(df1, df2) = value, p = …, η² = …; then report post-hoc pairs.","For effect size η², use ANOVA › ANOVA (general) and tick η².");
+}
+function renderAdv(){const a=S.adv;
+  $$("#advForm .seg").forEach(g=>{const q=g.dataset.q;g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(a[q]===b.dataset.v)))});
+  $$("#advForm [data-show]").forEach(el=>el.hidden=!el.dataset.show.split(",").includes(a.goal));
+  const r=recommend(a);save("adv",a);
+  const unsure=a.normal==="unsure"&&["compare","relate","onesample"].includes(a.goal)&&!["nominal","binary"].includes(a.dv);
+  $("#advOut").innerHTML=`<div class="recommend">
+    <span class="chip con">Recommended analysis</span>
+    <p class="test" style="margin-top:6px">${esc(r.test)}</p>
+    <div class="path">${r.path.map(esc).join('<span class="sep">›</span>')}</div>
+    ${unsure?`<p class="note" style="margin-top:10px">You are not sure about normality, so this shows the parametric test. Run <b>Exploration › Descriptives</b> with Shapiro-Wilk first; switch to "No" above if p &lt; .05 and the sample is small.</p>`:""}
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h4 style="margin-top:0">Tick these options in jamovi</h4><ul class="tight">${r.opts.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>
+    <h4>Assumptions to check and report</h4><ul class="tight">${r.assume.map(o=>`<li>${esc(o)}</li>`).join("")}</ul>
+    <h4>How to report</h4><p style="margin:0;font-family:var(--f-mono);font-size:.85rem">${esc(r.report)}</p>
+    ${r.alt?`<h4>Fallback</h4><p style="margin:0">${esc(r.alt)}</p>`:""}
+  </div>`;
+}
+$("#advForm").addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;S.adv[b.closest(".seg").dataset.q]=b.dataset.v;renderAdv()});
+
+/* sample size */
+const ZA=1.959964, ZB=0.841621;
+function ss(){const N=+$("#ssN").value||0,e=+$("#ssE").value,z=+$("#ssC").value;
+  const n0=z*z*0.25/(e*e);const n=N>0?n0/(1+(n0-1)/N):n0;$("#ssOut1").textContent=Math.ceil(n).toLocaleString("en-IN");
+  const t=$("#ssTest").value,eff=$("#ssEff").value,k=Math.max(2,+$("#ssK").value||2);
+  let out,lab;
+  if(t==="t"){const d={s:.2,m:.5,l:.8}[eff];const per=Math.ceil(2*(ZA+ZB)**2/(d*d))+1;out=per*2;lab=`total (${per} per group, d = ${d})`}
+  else if(t==="anova"){const f={s:.1,m:.25,l:.4}[eff];// approx via noncentral chi-square lambda table for power .8
+    const lam={2:7.85,3:9.64,4:10.91,5:11.94,6:12.83,7:13.62,8:14.35,9:15.02,10:15.65}[Math.min(k,10)]||15.65;
+    const per=Math.ceil(lam/(f*f)/k)+1;out=per*k;lab=`total (${per} per group × ${k}, f = ${f})`}
+  else if(t==="r"){const r={s:.1,m:.3,l:.5}[eff];out=Math.ceil(((ZA+ZB)/(0.5*Math.log((1+r)/(1-r))))**2+3);lab=`participants (r = ${r})`}
+  else{const f2={s:.02,m:.15,l:.35}[eff];const lam={1:7.85,2:9.64,3:10.91,4:11.94,5:12.83,6:13.62,7:14.35,8:15.02,9:15.65,10:16.24}[Math.min(k,10)]||16.24;
+    out=Math.max(Math.ceil(lam/f2)+k+1,50+8*k);lab=`participants (${k} predictors, f² = ${f2}; never below 50 + 8k)`}
+  $("#ssOut2").textContent=out.toLocaleString("en-IN");$("#ssOut2l").textContent=lab;}
+["#ssN","#ssE","#ssC","#ssTest","#ssEff","#ssK"].forEach(s=>$(s).addEventListener("input",ss));
+
+/* ---------- 3 DATA ---------- */
+function parseCSV(text){const rows=[];let row=[],f="",q=false;text=text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==""));}
+const MISSING=new Set(["","na","n/a","nan","null","-",".","none","missing","#n/a"]);
+const SUSPECT=new Set(["99","999","-99","-999","9999"]);
+function profile(rows){const head=rows[0].map((h,i)=>h.trim()||`Column_${i+1}`),body=rows.slice(1);const n=body.length;
+  return head.map((h,ci)=>{const raw=body.map(r=>(r[ci]??"").trim());
+    const miss=raw.filter(v=>MISSING.has(v.toLowerCase())).length;const vals=raw.filter(v=>!MISSING.has(v.toLowerCase()));
+    const allNums=vals.map(v=>Number(v.replace(/,/g,""))).filter(v=>Number.isFinite(v));const nums=vals.filter(v=>!SUSPECT.has(v)).map(v=>Number(v.replace(/,/g,""))).filter(v=>Number.isFinite(v));
+    const isNum=vals.length>0&&allNums.length/vals.length>=.95;const uniq=new Set(vals.map(v=>v.toLowerCase()));
+    const ts=/^(timestamp|time|date)/i.test(h)||vals.slice(0,5).every(v=>/\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}/.test(v))&&vals.length>0;
+    let type,why;const ints=isNum&&nums.every(Number.isInteger);
+    if(ts){type="ID";why="Date/time stamp; exclude from analysis"}
+    else if(/(^id$|_id$|roll|email|name$)/i.test(h)||(!isNum&&uniq.size===vals.length&&vals.length>10)){type="ID";why="Unique per respondent"}
+    else if(isNum&&ints&&uniq.size<=7&&Math.min(...nums)>=0&&Math.max(...nums)<=10){type="Ordinal";why=`${uniq.size} integer levels, likely a Likert item`}
+    else if(isNum){type="Continuous";why="Numeric with many values"}
+    else if(uniq.size<=12){type="Nominal";why=`${uniq.size} categories`}
+    else{type="Nominal";why=`Text with ${uniq.size} values; consider recoding or treat as qualitative`}
+    const st={};if(isNum&&nums.length>2){const m=nums.reduce((a,b)=>a+b,0)/nums.length;const sd=Math.sqrt(nums.reduce((a,b)=>a+(b-m)**2,0)/(nums.length-1));
+      const sk=sd>0?nums.reduce((a,b)=>a+((b-m)/sd)**3,0)/nums.length:0;const s=[...nums].sort((a,b)=>a-b);const qq=p=>s[Math.floor((s.length-1)*p)];
+      const q1=qq(.25),q3=qq(.75),iqr=q3-q1;const out=nums.filter(v=>v<q1-1.5*iqr||v>q3+1.5*iqr).length;
+      Object.assign(st,{mean:m,sd,min:s[0],max:s[s.length-1],skew:sk,outliers:out})}
+    const cats=!isNum?[...uniq]:[];const caseIssue=!isNum&&new Set(vals).size>uniq.size;
+    const spaceIssue=raw.some(v=>v!==v.replace(/\s+/g," "));const sus=vals.filter(v=>SUSPECT.has(v)).length;
+    return{name:h,type,why,n:vals.length,miss,missPct:n?miss/n:0,uniq:uniq.size,isNum,cats,caseIssue,spaceIssue,sus,...st}});}
+function sampleData(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const norm=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const L=x=>Math.max(1,Math.min(5,Math.round(x)));const rows=[["Timestamp","Resp_ID","Gender","Year","SM_Hours","SQ1","SQ2","SQ3","SQ4","SQ5","Study_Hours","CGPA"]];
+  for(let i=1;i<=60;i++){const h=Math.max(0.5,+(2.8+1.6*norm()).toFixed(1));const base=4-0.35*h+0.6*norm();
+    const g=rnd()<.52?"Female":rnd()<.95?"Male":"Prefer not to say";const gg=i%9===0?g.toLowerCase()+" ":g;
+    const study=Math.round(Math.max(2,14+5*norm()-h));const cg=(6.2+0.12*study+0.25*base+0.6*norm()).toFixed(2);
+    rows.push([`2026-09-${String(1+i%28).padStart(2,"0")} 10:${String(i%60).padStart(2,"0")}`,`S${String(i).padStart(3,"0")}`,gg,["1st","2nd","3rd","4th"][i%4],
+      i===17?"":String(h),L(base+0.5*norm()),L(base+0.5*norm()),i===33?"99":L(6-(base+0.5*norm())),L(base+0.5*norm()),i===41?"NA":L(base+0.5*norm()),study,i===52?"":cg])}
+  return rows;}
+function loadRows(rows,name){rows=rows.map(r=>r.map(v=>String(v??"")));S.data={rows,name,prof:profile(rows)};$("#dsName").textContent=name;renderData()}
+function renderData(){const d=S.data,pr=d.prof,n=d.rows.length-1;
+  const cells=n*pr.length,miss=pr.reduce((a,c)=>a+c.miss,0);const complete=d.rows.slice(1).filter(r=>pr.every((c,i)=>c.type==="ID"||!MISSING.has((r[i]??"").trim().toLowerCase()))).length;
+  $("#dsKpis").innerHTML=[[n,"responses"],[pr.length,"variables"],[(cells?miss/cells*100:0).toFixed(1)+"%","cells missing"],[complete,"complete cases"]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  const tc=t=>`<span class="chip ${t==="Continuous"?"con":t==="Ordinal"?"ord":t==="ID"?"":"nom"}">${t}</span>`,f=(v,dg=2)=>v==null?"–":(+v).toFixed(dg);
+  $("#profile").innerHTML=`<tr><th>Variable</th><th>jamovi measure</th><th>Valid</th><th>Missing</th><th>Mean</th><th>SD</th><th>Min</th><th>Max</th><th>Skew</th><th>Why</th></tr>`+
+    pr.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${tc(c.type)}</td><td class="num">${c.n}</td><td class="num">${c.miss?`<span class="chip ${c.missPct>.1?"bad":"warn"}">${c.miss}</span>`:"0"}</td><td class="num">${f(c.mean)}</td><td class="num">${f(c.sd)}</td><td class="num">${f(c.min,1)}</td><td class="num">${f(c.max,1)}</td><td class="num">${c.skew==null?"–":Math.abs(c.skew)>1?`<span class="chip warn">${f(c.skew)}</span>`:f(c.skew)}</td><td class="hint" style="white-space:normal;min-width:180px">${esc(c.why)}</td></tr>`).join("");
+  const iss=[];
+  pr.forEach(c=>{
+    if(c.sus)iss.push(["bad",`<b>${esc(c.name)}</b>: ${c.sus} value(s) look like missing codes (99 / 999 / -99). Blank them, or declare them as missing in jamovi Setup.`]);
+    if(c.missPct>.1)iss.push(["bad",`<b>${esc(c.name)}</b>: ${(c.missPct*100).toFixed(0)}% missing. Report it and decide on exclusion.`]);else if(c.miss)iss.push(["warn",`<b>${esc(c.name)}</b>: ${c.miss} missing value(s). jamovi excludes them per analysis by default.`]);
+    if(c.caseIssue||c.spaceIssue)iss.push(["warn",`<b>${esc(c.name)}</b>: the same category is typed in different ways (case or extra spaces). The cleaned CSV fixes this.`]);
+    if(c.type==="Ordinal"&&c.max!=null&&c.max>7)iss.push(["warn",`<b>${esc(c.name)}</b>: value above the scale range.`]);
+    if(c.skew!=null&&Math.abs(c.skew)>1&&c.type==="Continuous")iss.push(["warn",`<b>${esc(c.name)}</b>: skewness ${c.skew.toFixed(2)}. Check Shapiro-Wilk; a non-parametric test may fit better.`]);
+    if(c.outliers&&c.type==="Continuous")iss.push(["warn",`<b>${esc(c.name)}</b>: ${c.outliers} potential outlier(s) (1.5 × IQR). Inspect the box plot.`]);
+  });
+  const items=pr.filter(c=>c.type==="Ordinal");if(items.length>=3)iss.push(["ok",`${items.length} Likert-type items found (${items.slice(0,6).map(c=>esc(c.name)).join(", ")}${items.length>6?"…":""}). Run <b>Factor › Reliability Analysis</b> before averaging them into a scale score.`]);
+  if(n<30)iss.push(["warn",`Only ${n} responses. Most tests need 30+; see the sample size planner in step 2.`]);
+  $("#issues").innerHTML=iss.length?iss.map(([k,t])=>`<div class="check"><span class="chip ${k}">${k==="bad"?"Fix":k==="warn"?"Check":"Tip"}</span><div>${t}</div></div>`).join(""):`<p class="hint">No issues found.</p>`;}
+function cleanCSV(){const d=S.data,pr=d.prof;const canon={};pr.forEach((c,i)=>{if(!c.isNum){const m={};d.rows.slice(1).forEach(r=>{const v=(r[i]??"").trim().replace(/\s+/g," ");if(!MISSING.has(v.toLowerCase())){const k=v.toLowerCase();if(!m[k])m[k]=v.charAt(0).toUpperCase()+v.slice(1)}});canon[i]=m}});
+  const q=v=>/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
+  const head=pr.map(c=>c.name.replace(/[^\w]+/g,"_").replace(/^_|_$/g,""));
+  const lines=[head.map(q).join(",")];d.rows.slice(1).forEach(r=>{lines.push(pr.map((c,i)=>{let v=(r[i]??"").trim().replace(/\s+/g," ");if(MISSING.has(v.toLowerCase())||(c.isNum&&SUSPECT.has(v)&&c.type!=="Continuous"))return"";if(canon[i])v=canon[i][v.toLowerCase()]??v;return q(v)}).join(","))});
+  return lines.join("\n");}
+function codebook(){const p=S.plan||EXAMPLE_PLAN;return `# Codebook: ${S.data.name}\n\nProject: ${p.title}\n\n| Variable | jamovi measure | Valid n | Missing | Values / range | Note |\n|---|---|---|---|---|---|\n`+
+  S.data.prof.map(c=>`| ${c.name} | ${c.type} | ${c.n} | ${c.miss} | ${c.isNum?`${(+c.min).toFixed(1)} – ${(+c.max).toFixed(1)}`:c.cats.slice(0,8).join(", ")} | ${c.why} |`).join("\n")+"\n";}
+let downloads=null;(async()=>{try{downloads=window.claude?await window.claude.use("downloads"):null}catch{}})();
+async function offer(filename,data){const msg=$("#saveMsg");
+  if(downloads){try{await downloads.save({filename,data});msg.textContent=`Saved ${filename}.`;return}catch(e){if(e&&e.code==="declined"){msg.textContent="Save cancelled.";return}}}
+  try{const url=URL.createObjectURL(new Blob([data],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);msg.textContent=`Downloaded ${filename}.`;return}catch{}
+  msg.innerHTML=`Saving is not available in this view. Copy the text below into a file named <b>${esc(filename)}</b>.<textarea class="mono" rows="6" style="margin-top:6px" readonly>${esc(data)}</textarea>`;}
+$("#btnClean").onclick=()=>offer(S.data.name.replace(/ \(.*\)$/,"").replace(/\.csv$/i,"")+"_jamovi.csv",cleanCSV());
+$("#btnCodebook").onclick=()=>offer(S.data.name.replace(/ \(.*\)$/,"").replace(/\.csv$/i,"")+"_codebook.md",codebook());
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const rows=parseCSV(String(r.result));if(rows.length<2){$("#saveMsg").textContent="That file has no data rows. Export it again as CSV with a header row.";return}loadRows(rows,f.name)};r.readAsText(f)}
+$("#fileIn").onchange=e=>readFile(e.target.files[0]);
+const dz=$("#drop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("over")};dz.ondragleave=()=>dz.classList.remove("over");dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");readFile(e.dataTransfer.files[0])};
+
+/* ---------- 4 INTERPRET ---------- */
+function fmtP(p){p=+p;if(!(p>=0))return"p = ?";if(p<.001)return"p < .001";return"p = "+p.toFixed(3).replace(/^0/,"")}
+const f2=v=>(+v).toFixed(2);const no0=s=>s.replace(/^(-?)0\./,"$1.");
+function apa(){const t=$("#apaTest").value,st=+$("#apaStat").value,df=$("#apaDf").value.trim(),p=+$("#apaP").value,es=+$("#apaES").value,ctx=$("#apaCtx").value.trim()||"the groups";
+  const sig=p<.05;const mag=(v,a)=>{v=Math.abs(v);return v>=a[2]?"large":v>=a[1]?"medium":v>=a[0]?"small":"negligible"};let s;
+  if(t==="t"||t==="pt"){s=`${t==="pt"?"A paired-samples":"An independent-samples"} t-test ${sig?"showed a statistically significant":"showed no statistically significant"} difference in ${ctx}, t(${df}) = ${f2(st)}, ${fmtP(p)}, Cohen's d = ${f2(es)}, a ${mag(es,[.2,.5,.8])} effect.`}
+  else if(t==="F"){s=`A one-way ANOVA ${sig?"revealed a statistically significant":"revealed no statistically significant"} effect on ${ctx}, F(${df}) = ${f2(st)}, ${fmtP(p)}, η² = ${no0(f2(es))} (${mag(es,[.01,.06,.14])} effect).${sig?" Tukey post-hoc comparisons identify which groups differ.":""}`}
+  else if(t==="r"){s=`A Pearson correlation found a ${mag(st,[.1,.3,.5])}, ${st<0?"negative":"positive"} ${sig?"and statistically significant ":"but non-significant "}relationship between ${ctx}, r(${df}) = ${no0(f2(st))}, ${fmtP(p)}.`}
+  else if(t==="chi"){s=`A chi-square test of association ${sig?"indicated a significant":"indicated no significant"} association between ${ctx}, χ²(${df}) = ${f2(st)}, ${fmtP(p)}, Cramér's V = ${no0(f2(es))}.`}
+  else{s=`A Mann-Whitney U test ${sig?"indicated a significant":"indicated no significant"} difference in ${ctx}, U = ${st}, ${fmtP(p)}, rank-biserial r = ${no0(f2(es))}.`}
+  s+=sig?" The null hypothesis is therefore rejected.":" The null hypothesis is therefore retained.";
+  $("#apaOut").textContent=s;}
+["#apaTest","#apaStat","#apaDf","#apaP","#apaES","#apaCtx"].forEach(x=>$(x).addEventListener("input",apa));
+$("#btnCopyApa").onclick=async()=>{try{await navigator.clipboard.writeText($("#apaOut").textContent);$("#btnCopyApa").textContent="Copied"}catch{const r=document.createRange();r.selectNodeContents($("#apaOut"));getSelection().removeAllRanges();getSelection().addRange(r);$("#btnCopyApa").textContent="Selected, press Ctrl+C"}setTimeout(()=>$("#btnCopyApa").textContent="Copy",1800)};
+$("#intText").value=`Independent Samples T-Test
+                          Statistic    df       p        Effect Size
+Sleep_Quality  Student's t     2.84    58.0    0.006    Cohen's d  0.733
+               Welch's t       2.81    54.9    0.007    Cohen's d  0.733
+
+Group Descriptives
+               Group   N    Mean    Median   SD
+Sleep_Quality  Light   31   3.62    3.60     0.61
+               Heavy   29   3.14    3.20     0.70
+
+Test of Normality (Shapiro-Wilk)   W = 0.972   p = 0.184
+Homogeneity of Variances (Levene's) F = 1.12  df = 1, 58   p = 0.294`;
+$("#intHyp").value="H1: Heavy social media users report poorer sleep quality than light users.";
+let intCtl;
+$("#btnInterpret").onclick=async()=>{if(!sample)return;const txt=$("#intText").value.trim();if(!txt){$("#intText").focus();return}
+  intCtl=new AbortController();const out=$("#intOut");out.classList.remove("empty");out.textContent="Thinking…";$("#btnInterpret").disabled=true;$("#btnIntStop").hidden=false;
+  const prompt=`You are a statistics tutor helping a student interpret jamovi output for their capstone report.\n${projectContext()}\nHypothesis being tested: ${$("#intHyp").value}\n\njamovi output (pasted):\n${txt.slice(0,8000)}\n\nWrite plain text (no markdown symbols like # or **) with exactly these four labelled parts:\nWHAT IT MEANS: 2-3 sentences in plain language.\nASSUMPTIONS: say whether any assumption checks shown are met and which test value to report (e.g. Student vs Welch).\nAPA 7 PARAGRAPH: one results paragraph with correct italics-free APA formatting of statistics (e.g. t(58) = 2.84, p = .006, d = 0.73), including descriptives, and whether H0 is rejected.\nCAUTION: one or two sentences on what this result does NOT show (e.g. causation) and one suggestion for the discussion chapter.\nIf the output is not jamovi statistics, say what you need instead.`;
+  try{await sample(prompt,{signal:intCtl.signal,onText:({text})=>{out.textContent=text}})}catch(e){const m=errCopy(e);out.textContent=(e.text?e.text+"\n\n":"")+m}
+  finally{$("#btnInterpret").disabled=!sample;$("#btnIntStop").hidden=true}};
+$("#btnIntStop").onclick=()=>intCtl?.abort();
+
+/* ---------- 5 WRITE ---------- */
+let turns=[];let askCtl;
+async function ask(q){if(!sample||!q)return;const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="msg u">${esc(q)}</div>`);const b=document.createElement("div");b.className="msg a";b.textContent="Thinking…";chat.appendChild(b);chat.scrollTop=chat.scrollHeight;
+  turns.push({role:"user",content:q});turns=turns.slice(-10);while(turns[0]?.role!=="user")turns.shift();
+  const rules=`You are a supportive capstone research mentor for a university student. Their project:\n${projectContext()}\nAnalysis software: jamovi (give exact menu paths when relevant). Be concise and practical, use plain text with simple numbered or dashed lists, no markdown headings or bold. Coach rather than ghost-write: give structure, examples and [placeholders], and remind the student to use their own words and cite real sources they have read. Never invent references or statistics.`;
+  askCtl=new AbortController();$("#btnAsk").disabled=true;$("#btnAskStop").hidden=false;
+  try{const {text}=await sample([{role:"user",content:rules},...turns],{cache:false,signal:askCtl.signal,onText:({text})=>{b.textContent=text;chat.scrollTop=chat.scrollHeight}});turns.push({role:"assistant",content:text})}
+  catch(e){const m=errCopy(e);b.textContent=(e.text?e.text+"\n\n":"")+m;turns.pop()}
+  finally{$("#btnAsk").disabled=!sample;$("#btnAskStop").hidden=true}}
+$("#btnAsk").onclick=()=>{const q=$("#chatIn").value.trim();$("#chatIn").value="";ask(q)};
+$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#btnAsk").click()}});
+$("#btnAskStop").onclick=()=>askCtl?.abort();
+$("#quickAsk").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)ask(b.dataset.q)};
+const CHECK=[["Problem & aims",[["Research question is specific, measurable and answerable with my data",3],["Objectives map one-to-one to hypotheses",2],["Gap is justified with at least 3 recent (last 5 years) sources",2]]],
+ ["Literature review",[["Organised by theme, not by author",2],["Theoretical framework / model is named and drawn",2],["All references are real, read, and in one citation style (APA 7)",3]]],
+ ["Methodology",[["Population, sampling method and sample size justified",3],["Instrument source cited; reliability (Cronbach's α ≥ .70) reported",3],["Each hypothesis linked to a named jamovi test",2],["Ethics: consent, anonymity, approval mentioned",2]]],
+ ["Results",[["Sample profile table (Exploration › Descriptives)",2],["Assumption checks reported before each test",3],["Statistics in APA format with effect sizes",3],["Tables and figures numbered, titled and referenced in text",1]]],
+ ["Discussion & close",[["Each finding compared with prior studies",2],["Limitations and future research stated honestly",2],["Practical recommendations follow from the results",2],["AI use declared as required by my institution",1]]]];
+function renderChecks(){let tot=0,got=0;$("#checklist").innerHTML=CHECK.map(([g,items],gi)=>`<h4>${g}</h4>`+items.map(([t,w],ii)=>{const id=`c${gi}_${ii}`;tot+=w;if(S.checks[id])got+=w;return`<div class="check"><input type="checkbox" id="${id}" ${S.checks[id]?"checked":""}><label for="${id}">${esc(t)} <span class="hint">· ${w} pt</span></label></div>`}).join("")).join("");
+  const pc=Math.round(got/tot*100);$("#qScore").textContent=pc+"%";$("#qBar").style.width=pc+"%";$("#qGrade").textContent=pc>=85?"Submission-ready on the checklist. Get a final read from your guide.":pc>=60?"Good progress. The unchecked items are where examiners usually deduct marks.":"Early stage. Start with the methodology items; they shape everything else.";}
+$("#checklist").addEventListener("change",e=>{if(e.target.type==="checkbox"){S.checks[e.target.id]=e.target.checked;save("checks",S.checks);renderChecks()}});
+
+/* ---------- boot ---------- */
+S.plan=load("plan",null);Object.assign(S.adv,load("adv",{}));S.checks=load("checks",{c0_0:true,c0_1:true,c2_0:true,c2_2:true});
+$("#pTopic").value="Does using social media late at night affect students' sleep and their marks?";$("#pContext").value="Undergraduate students at one university in India, all years";
+renderPlan();renderAdv();ss();loadRows(sampleData(),"example_survey.csv (generated example)");apa();renderChecks();route();
+</script>
+
+</body></html>
